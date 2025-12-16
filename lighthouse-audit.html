@@ -1,0 +1,632 @@
+<!Doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="initial-scale=1.0, maximum-scale=5" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="author" content="Edwwward" />
+
+    <title>Lighthouse Site Audit</title>
+    <meta name="description" content="Run a Google Lighthouse audit for any domain." />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <meta name="robots" content="all" />
+
+    <style>
+      html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td,article,aside,canvas,details,embed,figure,figcaption,footer,header,hgroup,menu,nav,output,ruby,section,summary,time,mark,audio,video{border:0;font-size:100%;text-decoration:none;font:inherit;vertical-align:baseline;margin:0;padding:0}article,aside,details,figcaption,figure,footer,header,hgroup,menu,nav,section{display:block}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:none}table{border-collapse:collapse;border-spacing:0}a{color:inherit;}a:hover{color:inherit;}img{max-width:100%;}
+
+      @import url('https://fonts.googleapis.com/css?family=Montserrat:400,600');
+
+      h1, h2, h3, h4 {text-align: left; font-family: 'Montserrat', sans-serif;}
+      h1 {font-size: 18px; color: #33ffcc; margin-bottom: 18px;}
+      h2 {font-size: 16px; margin-bottom: 12px;}
+      h3 {font-size: 14px; color: #fff; margin-bottom: 14px;}
+
+      p {
+        width: 100%;
+        float: left;
+        margin: 0px;
+        padding: 0px;
+        line-height: 175%;
+      }
+
+      small {font-size: 12px;}
+      strong {font-weight: 600;}
+      a {cursor: pointer;}
+
+      body {
+        font-family: 'Montserrat', sans-serif;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 1.6;
+        margin: 0% 0%;
+        padding: 0%;
+        background-color: #22252b;
+        overflow-x: hidden;
+      }
+
+      nav {
+        width: 80%;
+        height: 48px;
+        float: left;
+        margin: 40px 10% 0px;
+        padding: 0px;
+      }
+
+      section {
+        width: 80%;
+        float: left;
+        padding: 10%;
+        margin: 0px;
+        position: relative;
+      }
+
+      footer {
+        width: 80%;
+        float: left;
+        padding: 20px 0px;
+        margin: 10%;
+        font-size: 12px;
+        color: #5F6778;
+        text-align: left;
+        border-top: solid 1px #5F6778;
+      }
+
+      button {
+        width: auto;
+        transition:ease .3s all;
+        background: transparent;
+        color: #33ffcc;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        float: left;
+        padding: 10px 16px;
+        margin: 18px 0px 0px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: solid 1px #33ffcc;
+      }
+
+      button:hover {background: #27241D; color: #fff; transition: ease .3s all;}
+      button:disabled {opacity: .55; cursor: not-allowed;}
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        background: url(img/logo-color.png) no-repeat;
+        background-size: contain;
+        background-position: center;
+        float: left;
+        margin: 0px;
+        padding: 0px;
+      }
+
+      .logo-dark {
+        width: 48px;
+        height: 48px;
+        background: url(img/logo-black.png) no-repeat;
+        background-size: contain;
+        background-position: center;
+        float: left;
+        margin: 0px;
+        padding: 0px;
+      }
+
+      .menu {
+        width: 48px;
+        height: 48px;
+        background: url(img/menu.png) no-repeat;
+        background-size: contain;
+        background-position: center;
+        float: right;
+        margin: 0px;
+        padding: 0px;
+      }
+
+      .close {
+        width: 48px;
+        height: 48px;
+        background: url(img/close.png) no-repeat;
+        background-size: contain;
+        background-position: center;
+        float: right;
+        margin: 0px;
+        padding: 0px;
+      }
+
+      .overlay {
+        height: 100%;
+        width: 100%;
+        margin: 0px;
+        padding: 0%;
+        position: fixed;
+        z-index: 9;
+        top: 0;
+        right: 0;
+        background: #33ffcc;
+        overflow-x: hidden;
+        transition: 0.5s;
+        display: none;
+      }
+
+      .overlay-content {
+        width: 80%;
+        text-align: left;
+        float: left;
+        margin: 0px;
+        padding: 10%;
+      }
+
+      .overlay-content a {
+        padding: 0px 0px 18px;
+        font-size: 18px;
+        color: #22252b;
+        display: block;
+        transition: 0.3s;
+      }
+
+      .overlay a:hover, .overlay a:focus {text-decoration: underline;}
+
+      .card {
+        width: 100%;
+        float: left;
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 10px;
+        border: 1px solid #3a3f4a;
+        background: #1d2026;
+      }
+
+      .row {width: 100%; float: left; margin-top: 12px;}
+
+      .field {
+        width: 100%;
+        float: left;
+        margin-top: 12px;
+      }
+
+      .label {display:block; font-size: 12px; color: #b7bdc8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .6px; font-weight: 600;}
+
+      input[type="text"] {
+        width: 100%;
+        float: left;
+        box-sizing: border-box;
+        background: #22252b;
+        border: 1px solid #3a3f4a;
+        color: #fff;
+        border-radius: 6px;
+        padding: 12px 12px;
+        outline: none;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+      }
+
+      input[type="text"]:focus {border-color: #33ffcc; box-shadow: 0 0 0 2px rgba(51, 255, 204, .12);}
+
+      .pill {
+        display: inline-block;
+        border: 1px solid #3a3f4a;
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        margin-right: 8px;
+        margin-top: 8px;
+        color: #c7ccd6;
+      }
+
+      .score-grid {width: 100%; float: left; margin-top: 10px;}
+      .score {
+        width: calc(50% - 10px);
+        float: left;
+        margin: 10px 10px 0 0;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #3a3f4a;
+        background: #22252b;
+        box-sizing: border-box;
+      }
+      .score:nth-child(2n) {margin-right: 0;}
+      .score h4 {font-size: 12px; color: #b7bdc8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .6px; font-weight: 600;}
+      .score .value {font-size: 22px; font-weight: 600; color: #fff;}
+      .muted {color: #b7bdc8;}
+
+      .status {width: 100%; float: left; margin-top: 12px; font-size: 14px; color: #b7bdc8;}
+      .error {color: #ffb3b3;}
+
+      .link {text-decoration: underline;}
+
+      @media only screen and (min-width: 768px) {
+        .score {width: calc(25% - 12px); margin-right: 16px;}
+        .score:nth-child(2n) {margin-right: 16px;}
+        .score:nth-child(4n) {margin-right: 0;}
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAV  -->
+    <nav>
+      <a href="index.html" alt="Logo Image Link to Home" aria-label="Link to Home Page">
+        <div class="logo"></div>
+      </a>
+      <div class="menu" onclick="openNav()" aria-label="Open navigation"></div>
+    </nav>
+
+    <!-- NAV MENU  -->
+    <div id="navigation" class="overlay">
+      <nav>
+        <a href="index.html" alt="Logo Image Link to Home" aria-label="Link to Home Page">
+          <div class="logo-dark"></div>
+        </a>
+        <a href="javascript:void(0)" aria-label="Close navigation" class="closebtn" onclick="closeNav()">
+          <div class="close"></div>
+        </a>
+      </nav>
+      <div class="overlay-content">
+        <a href="projects" aria-label="Link to Projects Page">Projects</a>
+        <a href="lighthouse-audit.html" aria-label="Link to Lighthouse Audit">Lighthouse Audit</a>
+      </div>
+    </div>
+
+    <script>
+      function openNav() { document.getElementById("navigation").style.display = "block"; }
+      function closeNav() { document.getElementById("navigation").style.display = "none"; }
+    </script>
+
+    <!-- CONTENT -->
+    <section>
+      <h1>Lighthouse Site Audit</h1>
+      <p class="muted">
+        Enter a domain (or full URL) and we’ll run a Google Lighthouse audit (via PageSpeed Insights) and summarize the results into a single paragraph with recommendations.
+      </p>
+
+      <div class="card">
+        <form id="auditForm" autocomplete="off">
+          <div class="field">
+            <label class="label" for="domain">Domain or URL</label>
+            <input id="domain" name="domain" type="text" placeholder="example.com or https://example.com" />
+            <div class="row">
+              <span class="pill"><input id="mobile" type="radio" name="strategy" value="mobile" checked /> <label for="mobile">Mobile</label></span>
+              <span class="pill"><input id="desktop" type="radio" name="strategy" value="desktop" /> <label for="desktop">Desktop</label></span>
+            </div>
+            <div class="row">
+              <button id="runBtn" type="submit">Run Audit</button>
+            </div>
+            <div id="status" class="status" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+
+      <div id="results" class="card" style="display:none;">
+        <h2>Results</h2>
+        <div class="score-grid" id="scores"></div>
+        <div class="row">
+          <p id="metrics" class="muted"></p>
+        </div>
+        <div class="row">
+          <h2>Insights & recommendations</h2>
+          <p id="insights"></p>
+          <p class="muted" style="margin-top:12px; font-size:12px;">
+            Tip: Scores can vary run-to-run (network, server load, device emulation).
+            <a id="fullReport" class="link" href="#" target="_blank" rel="noopener noreferrer">View full report</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      &copy; <span id="year"></span> Edwwward
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const $form = document.getElementById('auditForm');
+      const $domain = document.getElementById('domain');
+      const $status = document.getElementById('status');
+      const $results = document.getElementById('results');
+      const $scores = document.getElementById('scores');
+      const $metrics = document.getElementById('metrics');
+      const $insights = document.getElementById('insights');
+      const $runBtn = document.getElementById('runBtn');
+      const $fullReport = document.getElementById('fullReport');
+
+      function setStatus(text, isError) {
+        $status.textContent = text || '';
+        $status.className = 'status' + (isError ? ' error' : '');
+      }
+
+      function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+      function normalizeToUrl(raw) {
+        const input = (raw || '').trim();
+        if (!input) throw new Error('Please enter a domain or URL.');
+
+        const looksLikeUrl = /^https?:\/\//i.test(input);
+        const candidate = looksLikeUrl ? input : `https://${input}`;
+
+        let u;
+        try { u = new URL(candidate); }
+        catch { throw new Error('That doesn\'t look like a valid domain/URL. Try something like example.com.'); }
+
+        if (!u.hostname || !/\./.test(u.hostname)) {
+          throw new Error('Please enter a valid domain (e.g. example.com).');
+        }
+
+        // Strip basic auth, fragments.
+        u.username = '';
+        u.password = '';
+        u.hash = '';
+
+        return u.toString();
+      }
+
+      function scoreColor(score100) {
+        if (score100 >= 90) return '#33ffcc';
+        if (score100 >= 50) return '#ffd27a';
+        return '#ff8a8a';
+      }
+
+      function renderScores(categories) {
+        const items = [
+          { key: 'performance', label: 'Performance' },
+          { key: 'accessibility', label: 'Accessibility' },
+          { key: 'best-practices', label: 'Best Practices' },
+          { key: 'seo', label: 'SEO' }
+        ];
+
+        $scores.innerHTML = items.map((it) => {
+          const c = categories?.[it.key];
+          const score100 = c && typeof c.score === 'number' ? Math.round(c.score * 100) : null;
+          const color = score100 == null ? '#b7bdc8' : scoreColor(score100);
+          const value = score100 == null ? '—' : `${score100}/100`;
+          return `
+            <div class="score">
+              <h4>${it.label}</h4>
+              <div class="value" style="color:${color}">${value}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function getAudit(audits, id) {
+        const a = audits?.[id];
+        if (!a) return null;
+        return {
+          id,
+          title: a.title,
+          description: a.description,
+          score: typeof a.score === 'number' ? a.score : null,
+          displayValue: a.displayValue,
+          numericValue: typeof a.numericValue === 'number' ? a.numericValue : null,
+          details: a.details || null,
+          scoreDisplayMode: a.scoreDisplayMode || null
+        };
+      }
+
+      function pickTopOpportunities(audits) {
+        const ids = [
+          'render-blocking-resources',
+          'unused-css-rules',
+          'unused-javascript',
+          'unminified-css',
+          'unminified-javascript',
+          'uses-optimized-images',
+          'modern-image-formats',
+          'uses-responsive-images',
+          'uses-text-compression',
+          'uses-long-cache-ttl',
+          'server-response-time',
+          'redirects',
+          'third-party-summary',
+          'dom-size'
+        ];
+
+        const list = ids
+          .map((id) => getAudit(audits, id))
+          .filter(Boolean)
+          .map((a) => {
+            const savings = a.details?.overallSavingsMs;
+            const overallSavingsMs = typeof savings === 'number' ? savings : 0;
+            const isOpportunity = a.details?.type === 'opportunity' || overallSavingsMs > 0;
+            const isFailing = typeof a.score === 'number' ? a.score < 0.9 : false;
+            return { ...a, overallSavingsMs, isOpportunity, isFailing };
+          })
+          .filter((a) => a.isOpportunity && (a.isFailing || a.overallSavingsMs > 0))
+          .sort((a, b) => (b.overallSavingsMs - a.overallSavingsMs) || ((a.score ?? 1) - (b.score ?? 1)));
+
+        return list.slice(0, 4);
+      }
+
+      function recommendationForAuditId(id) {
+        const map = {
+          'render-blocking-resources': 'eliminate render-blocking resources by inlining critical CSS, deferring non-critical scripts, and preloading key assets',
+          'unused-css-rules': 'remove unused CSS (purge/split) to reduce download and style recalculation cost',
+          'unused-javascript': 'reduce unused JavaScript with tree-shaking, code-splitting, and trimming third-party scripts',
+          'unminified-css': 'minify CSS to cut transfer size',
+          'unminified-javascript': 'minify JavaScript to cut transfer size',
+          'uses-optimized-images': 'compress and resize images (especially hero images) to reduce LCP',
+          'modern-image-formats': 'serve images in modern formats like WebP/AVIF',
+          'uses-responsive-images': 'use responsive images (srcset/sizes) so mobile devices don\'t download oversized assets',
+          'uses-text-compression': 'enable Brotli/Gzip compression for HTML/CSS/JS',
+          'uses-long-cache-ttl': 'cache static assets longer (immutable + hashed filenames) to speed repeat visits',
+          'server-response-time': 'improve server response time (TTFB) with caching, CDN, and backend optimization',
+          'redirects': 'remove unnecessary redirects to reduce round-trips',
+          'third-party-summary': 'audit third-party scripts and load only what\'s essential (defer/async when possible)',
+          'dom-size': 'reduce DOM size and nested elements to improve rendering performance'
+        };
+        return map[id] || null;
+      }
+
+      function pickTopFails(audits, ids, limit) {
+        return ids
+          .map((id) => getAudit(audits, id))
+          .filter((a) => a && typeof a.score === 'number' && a.score < 0.9)
+          .sort((a, b) => (a.score - b.score))
+          .slice(0, limit);
+      }
+
+      function buildInsightsParagraph({ finalUrl, strategy, categories, audits }) {
+        const score100 = (k) => {
+          const s = categories?.[k]?.score;
+          return typeof s === 'number' ? Math.round(s * 100) : null;
+        };
+
+        const perf = score100('performance');
+        const a11y = score100('accessibility');
+        const bp = score100('best-practices');
+        const seo = score100('seo');
+
+        const metrics = {
+          fcp: getAudit(audits, 'first-contentful-paint')?.displayValue,
+          lcp: getAudit(audits, 'largest-contentful-paint')?.displayValue,
+          tbt: getAudit(audits, 'total-blocking-time')?.displayValue,
+          cls: getAudit(audits, 'cumulative-layout-shift')?.displayValue,
+          si: getAudit(audits, 'speed-index')?.displayValue
+        };
+
+        const lead = `For ${finalUrl}, Lighthouse (${strategy}) scored Performance ${perf ?? '—'}/100, Accessibility ${a11y ?? '—'}/100, Best Practices ${bp ?? '—'}/100, and SEO ${seo ?? '—'}/100.`;
+
+        const opps = pickTopOpportunities(audits);
+        const perfRecs = opps
+          .map((o) => recommendationForAuditId(o.id))
+          .filter(Boolean);
+
+        const a11yFails = pickTopFails(audits, [
+          'color-contrast',
+          'image-alt',
+          'label',
+          'link-name',
+          'button-name',
+          'aria-allowed-attr',
+          'aria-required-attr',
+          'aria-valid-attr-value',
+          'heading-order'
+        ], 2).map((a) => a.title);
+
+        const seoFails = pickTopFails(audits, [
+          'meta-description',
+          'document-title',
+          'crawlable-anchors',
+          'robots-txt',
+          'hreflang',
+          'canonical',
+          'structured-data',
+          'link-text',
+          'is-crawlable'
+        ], 2).map((a) => a.title);
+
+        const bpFails = pickTopFails(audits, [
+          'uses-https',
+          'no-vulnerable-libraries',
+          'errors-in-console',
+          'image-aspect-ratio',
+          'image-size-responsive',
+          'charset',
+          'uses-passive-event-listeners'
+        ], 2).map((a) => a.title);
+
+        const perfNotes = [];
+        if (metrics.lcp) perfNotes.push(`LCP ${metrics.lcp}`);
+        if (metrics.cls) perfNotes.push(`CLS ${metrics.cls}`);
+        if (metrics.tbt) perfNotes.push(`TBT ${metrics.tbt}`);
+        if (metrics.fcp) perfNotes.push(`FCP ${metrics.fcp}`);
+
+        const perfLine = perfNotes.length ? `Key metrics: ${perfNotes.join(', ')}.` : '';
+
+        const recParts = [];
+        if (perfRecs.length) {
+          const unique = Array.from(new Set(perfRecs)).slice(0, 3);
+          recParts.push(`To improve speed, ${unique.join('; ')}.`);
+        }
+        if (a11yFails.length) recParts.push(`For accessibility, address: ${Array.from(new Set(a11yFails)).join(' and ')}.`);
+        if (bpFails.length) recParts.push(`For best practices, fix: ${Array.from(new Set(bpFails)).join(' and ')}.`);
+        if (seoFails.length) recParts.push(`For SEO, improve: ${Array.from(new Set(seoFails)).join(' and ')}.`);
+
+        // If nothing was detected, provide safe defaults.
+        if (!recParts.length) {
+          recParts.push('To improve, focus on reducing JavaScript/CSS payloads, optimizing images, improving caching/compression, and ensuring basic SEO/accessibility fundamentals (titles, meta descriptions, labels, and alt text) are in place.');
+        }
+
+        return `${lead} ${perfLine} ${recParts.join(' ')}`.replace(/\s+/g, ' ').trim();
+      }
+
+      function renderMetrics(audits) {
+        const m = [
+          { label: 'FCP', id: 'first-contentful-paint' },
+          { label: 'LCP', id: 'largest-contentful-paint' },
+          { label: 'TBT', id: 'total-blocking-time' },
+          { label: 'CLS', id: 'cumulative-layout-shift' },
+          { label: 'Speed Index', id: 'speed-index' }
+        ].map((x) => ({ label: x.label, v: getAudit(audits, x.id)?.displayValue }))
+         .filter((x) => x.v);
+
+        $metrics.textContent = m.length ? m.map((x) => `${x.label}: ${x.v}`).join(' • ') : '';
+      }
+
+      async function runAudit() {
+        setStatus('', false);
+        $results.style.display = 'none';
+
+        const strategy = document.querySelector('input[name="strategy"]:checked')?.value || 'mobile';
+
+        let url;
+        try { url = normalizeToUrl($domain.value); }
+        catch (e) { setStatus(e.message, true); return; }
+
+        $runBtn.disabled = true;
+        setStatus('Running Lighthouse audit… this can take ~10–30 seconds.', false);
+
+        const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=${encodeURIComponent(strategy)}&category=performance&category=accessibility&category=best-practices&category=seo`;
+
+        try {
+          const res = await fetch(apiUrl, { method: 'GET' });
+          if (!res.ok) {
+            const t = await res.text().catch(() => '');
+            throw new Error(`Audit failed (HTTP ${res.status}). ${t ? 'Try again in a moment.' : ''}`.trim());
+          }
+
+          const data = await res.json();
+          const lr = data?.lighthouseResult;
+          const finalUrl = lr?.finalUrl || url;
+
+          renderScores(lr?.categories);
+          renderMetrics(lr?.audits);
+
+          $insights.textContent = buildInsightsParagraph({
+            finalUrl,
+            strategy,
+            categories: lr?.categories,
+            audits: lr?.audits
+          });
+
+          const reportUrl = `https://pagespeed.web.dev/report?url=${encodeURIComponent(finalUrl)}&form_factor=${encodeURIComponent(strategy)}`;
+          $fullReport.href = reportUrl;
+
+          $results.style.display = 'block';
+          setStatus('Done.', false);
+        } catch (e) {
+          setStatus(e.message || 'Something went wrong while running the audit.', true);
+        } finally {
+          $runBtn.disabled = false;
+        }
+      }
+
+      $form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runAudit();
+      });
+
+      // Optional: prefill from query string (?url=...)
+      try {
+        const params = new URLSearchParams(location.search);
+        const u = params.get('url');
+        if (u) $domain.value = u;
+      } catch (_) {}
+    </script>
+  </body>
+</html>

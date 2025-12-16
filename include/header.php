@@ -283,6 +283,7 @@
 			</nav>
 		  <div class="overlay-content">
 		    <a href="<?php echo "$root" ;?>/projects" aria-label="Link to Projects Page">Projects</a>
+				<a href="<?php echo "$root" ;?>/lighthouse-audit.html" aria-label="Link to Lighthouse Audit">Lighthouse Audit</a>
 				<a href="<?php echo "$root" ;?>/projects" aria-label="Link to Projects Page">Contact</a>
 				<a href="<?php echo "$root" ;?>/projects" aria-label="Link to Projects Page">Instagram</a>
 				<a href="<?php echo "$root" ;?>/projects" aria-label="Link to Projects Page">Github</a>
