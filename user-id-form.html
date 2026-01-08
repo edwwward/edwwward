@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Find Your Therapist</title>
+  </head>
+  <body>
+    <form id="userIdForm">
+      <label for="userId">User ID</label>
+      <input id="userId" name="userId" type="text" required autocomplete="off" />
+      <button type="submit">Submit</button>
+    </form>
+
+    <script>
+      (function () {
+        const API_BASE =
+          "https://api.portal.therapyappointment.com/n/public/findYourTherapist/";
+
+        const form = document.getElementById("userIdForm");
+        const input = document.getElementById("userId");
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const userId = (input.value || "").trim();
+          if (!userId) return;
+
+          const url = API_BASE + encodeURIComponent(userId);
+          window.location.assign(url);
+        });
+      })();
+    </script>
+  </body>
+</html>
+
