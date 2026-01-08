@@ -12,6 +12,9 @@
       <button type="submit">Submit</button>
     </form>
 
+    <div id="status" role="status" aria-live="polite" style="margin-top: 12px"></div>
+    <div id="results" style="margin-top: 12px"></div>
+
     <script>
       (function () {
         const API_BASE =
@@ -19,6 +22,120 @@
 
         const form = document.getElementById("userIdForm");
         const input = document.getElementById("userId");
+        const statusEl = document.getElementById("status");
+        const resultsEl = document.getElementById("results");
+
+        function setStatus(message) {
+          statusEl.textContent = message || "";
+        }
+
+        function clearResults() {
+          resultsEl.innerHTML = "";
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
+        function toDisplayValue(value) {
+          if (value === null) return "null";
+          if (value === undefined) return "";
+          if (typeof value === "string") return value;
+          if (typeof value === "number" || typeof value === "boolean")
+            return String(value);
+          try {
+            return JSON.stringify(value);
+          } catch {
+            return String(value);
+          }
+        }
+
+        function extractTherapists(payload) {
+          // Be resilient to different API shapes.
+          if (Array.isArray(payload)) return payload;
+          if (!payload || typeof payload !== "object") return [];
+
+          const possibleArrays = [
+            payload.therapists,
+            payload.Therapists,
+            payload.results,
+            payload.data,
+            payload.items,
+          ];
+
+          for (const candidate of possibleArrays) {
+            if (Array.isArray(candidate)) return candidate;
+          }
+
+          // If there's a single therapist object, wrap it.
+          if (payload.therapist && typeof payload.therapist === "object") {
+            return [payload.therapist];
+          }
+
+          return [];
+        }
+
+        function renderTherapistsTable(therapists) {
+          if (!therapists.length) {
+            resultsEl.innerHTML = "<p>No therapists returned.</p>";
+            return;
+          }
+
+          // Build a stable set of columns (union of keys).
+          const columns = [];
+          const seen = new Set();
+          for (const t of therapists) {
+            if (!t || typeof t !== "object") continue;
+            for (const key of Object.keys(t)) {
+              if (!seen.has(key)) {
+                seen.add(key);
+                columns.push(key);
+              }
+            }
+          }
+
+          // Fallback: if items aren't objects, show a simple list.
+          if (!columns.length) {
+            resultsEl.innerHTML =
+              "<pre>" + escapeHtml(JSON.stringify(therapists, null, 2)) + "</pre>";
+            return;
+          }
+
+          const thead =
+            "<thead><tr>" +
+            columns.map((c) => "<th>" + escapeHtml(c) + "</th>").join("") +
+            "</tr></thead>";
+
+          const tbody =
+            "<tbody>" +
+            therapists
+              .map((t) => {
+                const row =
+                  "<tr>" +
+                  columns
+                    .map((c) => {
+                      const val =
+                        t && typeof t === "object" ? toDisplayValue(t[c]) : "";
+                      return "<td>" + escapeHtml(val) + "</td>";
+                    })
+                    .join("") +
+                  "</tr>";
+                return row;
+              })
+              .join("") +
+            "</tbody>";
+
+          resultsEl.innerHTML =
+            '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse; width: 100%">' +
+            thead +
+            tbody +
+            "</table>";
+        }
 
         form.addEventListener("submit", function (e) {
           e.preventDefault();
@@ -26,7 +143,38 @@
           if (!userId) return;
 
           const url = API_BASE + encodeURIComponent(userId);
-          window.location.assign(url);
+          clearResults();
+          setStatus("Loading…");
+
+          fetch(url, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+          })
+            .then(async (res) => {
+              const contentType = res.headers.get("content-type") || "";
+              const isJson = contentType.includes("application/json");
+              const body = isJson ? await res.json() : await res.text();
+
+              if (!res.ok) {
+                const msg = isJson ? JSON.stringify(body) : String(body);
+                throw new Error("Request failed (" + res.status + "): " + msg);
+              }
+
+              return body;
+            })
+            .then((payload) => {
+              setStatus("");
+              const therapists = extractTherapists(payload);
+              renderTherapistsTable(therapists);
+            })
+            .catch((err) => {
+              setStatus("");
+              resultsEl.innerHTML =
+                "<p><strong>Error:</strong> " +
+                escapeHtml(err && err.message ? err.message : String(err)) +
+                "</p>" +
+                "<p><small>Note: If the browser blocks this request, it’s likely a CORS restriction on the API.</small></p>";
+            });
         });
       })();
     </script>
